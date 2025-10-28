@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Planner</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f9fb;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #222;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .top-bar label {
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .buttons button {
+      margin-right: 6px;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .save { background-color: #007bff; }
+    .load { background-color: #28a745; }
+    .clear { background-color: #dc3545; }
+
+    .planner {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .left {
+      flex: 2;
+      max-height: 500px;
+      overflow-y: auto;
+      border-right: 1px solid #ddd;
+      padding-right: 10px;
+    }
+
+    .time-block {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .time {
+      width: 60px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .task {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .right {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 6px;
+      font-size: 14px;
+    }
+
+    .todo input {
+      width: 70%;
+      margin-right: 5px;
+    }
+
+    .todo button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .note-area {
+      min-height: 80px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .water img, .mood img {
+      width: 28px;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+
+    .water img:hover, .mood img:hover {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .planner {
+        flex-direction: column;
+      }
+      .left {
+        border-right: none;
+        padding-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Daily Planner</h2>
+
+    <div class="top-bar">
+      <div class="date-section">
+        <label for="day">Choose day</label>
+        <input type="date" id="day" />
+      </div>
+      <div class="buttons">
+        <button class="save">Save</button>
+        <button class="load">Load</button>
+        <button class="clear">Clear</button>
+      </div>
+    </div>
+
+    <div class="planner">
+      <div class="left">
+        <div id="schedule"></div>
+      </div>
+
+      <div class="right">
+        <div>
+          <h4>Top Priorities</h4>
+          <textarea id="priorities" placeholder="3 main priorities"></textarea>
+        </div>
+
+        <div class="todo">
+          <h4>To Do List</h4>
+          <input type="text" id="todoInput" placeholder="Add a todo">
+          <button id="addTodo">Add</button>
+          <ul id="todoList"></ul>
+        </div>
+
+        <div>
+          <h4>Notes</h4>
+          <textarea id="notes" class="note-area" placeholder="Write notes here"></textarea>
+        </div>
+
+        <div class="status">
+          <div class="water">
+            <strong>Water:</strong>
+            💧 💧 💧 💧 💧 💧 💧 💧
+          </div>
+          <div class="mood">
+            <strong>Mood:</strong>
+            😀 🙂 😐 🙁 😞
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scheduleDiv = document.getElementById('schedule');
+    const hours = Array.from({ length: 18 }, (_, i) => i + 6); // 06:00 to 23:00
+
+    hours.forEach(hour => {
+      const time = hour.toString().padStart(2, '0') + ':00';
+      const block = document.createElement('div');
+      block.className = 'time-block';
+      block.innerHTML = `
+        <div class="time">${time}</div>
+        <input type="text" class="task" placeholder="What will you do at ${time}?">
+      `;
+      scheduleDiv.appendChild(block);
+    });
+
+    const saveBtn = document.querySelector('.save');
+    const loadBtn = document.querySelector('.load');
+    const clearBtn = document.querySelector('.clear');
+    const dateInput = document.getElementById('day');
+
+    saveBtn.addEventListener('click', () => {
+      const date = dateInput.value;
+      if (!date) return alert('Please choose a date first.');
+
+      const data = {
+        tasks: Array.from(document.querySelectorAll('.task')).map(i => i.value),
+        priorities: document.getElementById('priorities').value,
+        notes: document.getElementById('notes').value,
+        todos: Array.from(document.querySelectorAll('#todoList li')).map(li => li.textContent)
+      };
+      localStorage.setItem(`planner-${date}`, JSON.stringify(data));
+      alert('Plan saved!');
+    });
+
+    loadBtn.addEventListener('click', () => {
+      const date = dateInput.value;
+      if (!date) return alert('Please choose a date first.');
+
+      const saved = localStorage.getItem(`planner-${date}`);
+      if (!saved) return alert('No plan found for this date.');
+
+      const data = JSON.parse(saved);
+      document.querySelectorAll('.task').forEach((input, i) => input.value = data.tasks[i] || '');
+      document.getElementById('priorities').value = data.priorities || '';
+      document.getElementById('notes').value = data.notes || '';
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+      (data.todos || []).forEach(todo => {
+        const li = document.createElement('li');
+        li.textContent = todo;
+        list.appendChild(li);
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      document.querySelectorAll('.task').forEach(i => i.value = '');
+      document.getElementById('priorities').value = '';
+      document.getElementById('notes').value = '';
+      document.getElementById('todoList').innerHTML = '';
+    });
+
+    document.getElementById('addTodo').addEventListener('click', () => {
+      const input = document.getElementById('todoInput');
+      if (input.value.trim() === '') return;
+      const li = document.createElement('li');
+      li.textContent = input.value;
+      document.getElementById('todoList').appendChild(li);
+      input.value = '';
+    });
+  </script>
+</body>
+</html>
